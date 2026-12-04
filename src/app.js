@@ -1,15 +1,18 @@
-const express = require("express");
-const authRouter = require("./routes/auth.routes");
-const cookieParser = require("cookie-parser");
+import express from 'express';
+import { checkDbConnection } from './config/db.js';
 
-// Two man functions of app.js - Create server :express() and
-// Configuring. the server- middlewares and APIs
 const app = express();
 
 app.use(express.json());
 
-app.use(cookieParser());
+app.get('/health', async (_req, res) => {
+  try {
+    await checkDbConnection();
+    return res.status(200).json({ status: 'ok', database: 'connected' });
+  } catch (error) {
+    console.error('Health check failed:', error);
+    return res.status(503).json({ status: 'error', database: 'disconnected' });
+  }
+});
 
-app.use("/api/auth ", authRouter);
-
-module.exports = app;
+export default app;
